@@ -130,14 +130,12 @@ function getBaiduId($bduss)
 function getBaiduUserInfo($bduss)
 {
 
-    $c = new wcurl('http://c.tieba.baidu.com/c/s/login');
+    $c = new wcurl('https://tieba.baidu.com/mo/q/newmoindex?need_user=1');
     $c->addCookie(array('BDUSS' => $bduss));
-    $temp = array('bdusstoken' => $bduss);
-    misc::addTiebaSign($temp);
-    $data = $c->post($temp);
+    $data = $c->get();
     $c->close();
     $data = json_decode($data, true);
-    $data = isset($data["user"]) ? $data["user"] : false;
+    $data = $data["no"] === 0 ? $data["data"] : false;
     return $data;
 }
 

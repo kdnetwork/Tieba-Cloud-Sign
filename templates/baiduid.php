@@ -181,13 +181,13 @@ global $m;
     <div class="panel-heading" onclick="$('#chrome_bduss').fadeToggle();"><h3 class="panel-title"><span class="glyphicon glyphicon-chevron-down"></span> 点击查看在 Chrome 浏览器下的绑定方法</h3></div>
     <div class="panel-body" id="chrome_bduss" style="display:none">
         1.使用 Chrome 或 Chromium 内核的浏览器
-        <br/><br/>2.打开百度首页 <a href="http://www.baidu.com" target="_blank">http://www.baidu.com/</a>
-           <br/><br/>3.右键，点击 <b>查看网页信息</b>
-        <br/><br/>4.确保已经登录百度，然后点击 <b>显示 Cookie 和网站数据</b>
-        <br/><br/>5.如图，依次展开 <b>passport.baidu.com</b> -> <b>Cookie</b> -> <b>BDUSS</b>，stoken获取方式同理
-        <br/><br/><a href="source/doc/baiduid.png" target="_blank"><img src="source/doc/baiduid.png"></a>
-        <br/><br/>6.按下 Ctrl+A 全选，然后复制并输入到上面的表单即可
-    <br/><br/>请注意，一旦退出登录，可能导致 BDUSS 失效，因此建议在隐身模式下登录
+        <br/><br/>2.打开贴吧首页 <a href="https://tieba.baidu.com" target="_blank">https://tieba.baidu.com</a>
+        <br/><br/>3.确保已经登录百度账号，右键点击 <b>检查</b>，然后点击 <b>Application（汉化界面为 “应用”）</b>
+        <br/><br/>4.如图，依次展开 <b>Cookies</b> -> <b>https://tieba.baidu.com</b> -> 找到 <b>BDUSS</b>
+        <br/><br/><a href="source/doc/baiduid.png" target="_blank"><img src="source/doc/baiduid.png" width="100%" loading="lazy"></a>
+        <br/><br/>5.点击 BDUSS，底下的 Cookie Value 会显示值，按下 Ctrl+A 全选，然后复制并输入到上面的表单即可
+        <br/><br/>6.STOKEN 有多个，需要找到 Domain 为 <code>.tieba.baidu.com</code> 对应的 Cookie
+    <br/><br/>请注意，一旦退出登录，BDUSS 和 STOKEN 将会失效，因此建议在隐身模式下登录
     </div>
 </div>
 </div>

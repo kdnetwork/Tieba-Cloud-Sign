@@ -10,6 +10,9 @@ if (!defined('SYSTEM_ROOT')) {
 
 class misc
 {
+
+    private $cache = ['cookie' => [], 'double_sign_exp' => [], 'tbs' => []];
+
     /**
      * 快捷发送一封邮件
      * @param string $to 收件人
@@ -134,19 +137,20 @@ class misc
     /**
      * 得到TBS
      */
-    private static $tbs_cache = [];
     public static function getTbs($uid, $bduss)
     {
-        if (isset(self::$tbs_cache[$bduss])) {
-            return self::$tbs_cache[$bduss];
+        $sid = substr($bduss, 0, 64);
+
+        if (isset(self::$cache['tbs'][$sid])) {
+            return self::$cache['tbs'][$sid];
         }
         $ch = new wcurl('http://tieba.baidu.com/dc/common/tbs');
         $ch->addcookie("BDUSS=" . $bduss);
         $x = json_decode($ch->exec(), true);
-        self::$tbs_cache[$bduss] = isset($x['tbs']) && isset($x['is_login']) && $x['is_login']
+        self::$cache['tbs'][$sid] = isset($x['tbs']) && isset($x['is_login']) && $x['is_login']
             ? $x['tbs']
             : '';
-        return self::$tbs_cache[$bduss];
+        return self::$cache['tbs'][$sid];
     }
 
     /**
@@ -178,8 +182,14 @@ class misc
         if (empty($pid)) {
             return false;
         }
+
+        if (isset(self::$cache['cookie'][$pid])) {
+            return $withStoken ? self::$cache['cookie'][$pid] : self::$cache['cookie'][$pid]['bduss'];
+        }
+
         $temp = $m->fetch_array($m->query("SELECT * FROM `" . DB_NAME . "`.`" . DB_PREFIX . "baiduid` WHERE `id` = {$pid} LIMIT 1"));
-        return $withStoken ? ["bduss" => $temp['bduss'], "stoken" => $temp['stoken']] : $temp['bduss'];
+        self::$cache['cookie'][$pid] = ["bduss" => $temp['bduss'], "stoken" => $temp['stoken']];
+        return $withStoken ? self::$cache['cookie'][$pid] : self::$cache['cookie'][$pid]['bduss'];
     }
 
     /**
@@ -250,16 +260,20 @@ class misc
     /**
      * 客户端签到
      */
-    public static function DoSign_Client($uid, $kw, $id, $pid, $fid, $ck)
+    public static function DoSign_Client($uid, $kw, $id, $pid, $fid, $ck, $double_sign_exp = false)
     {
         $ch = new wcurl('http://c.tieba.baidu.com/c/c/forum/sign');
         $ch->addcookie("BDUSS=" . $ck);
         $temp = array(
-            'BDUSS' => misc::getCookie($pid),
+            'BDUSS' => $ck,
             'fid' => $fid,
             'kw' => $kw,
             'tbs' => misc::getTbs($uid, $ck)
         );
+        if ($double_sign_exp) {
+            $temp['from_widget'] = '1';
+        }
+
         self::addTiebaSign($temp);
         return $ch->post($temp);
     }
@@ -288,7 +302,11 @@ class misc
         //dump(json_decode(self::DoSign_Client($uid,$kw,$id,$pid,$fid,$ck),true),true);die;
 
         if (!empty($sign_mode) && in_array('1', $sign_mode) && $status_succ === false) {
-            $r = self::DoSign_Client($uid, $kw, $id, $pid, $fid, $ck);
+            if (!isset(self::$cache["double_sign_exp"][$uid])) {
+                self::$cache["double_sign_exp"][$uid] = option::uget("double_sign_exp", $uid) === "1";
+            }
+
+            $r = self::DoSign_Client($uid, $kw, $id, $pid, $fid, $ck, self::$cache["double_sign_exp"][$uid]);
             $v = json_decode($r, true);
             if ($v != $r && $v != null) {
             //decode失败时会直接返回原文或NULL

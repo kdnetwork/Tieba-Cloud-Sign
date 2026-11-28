@@ -608,7 +608,8 @@ msg('<meta http-equiv="refresh" content="0; url=setting.php?mod=updatefid&step='
         $PostArray = array(
             'face_img',
             'face_baiduid',
-            'face_url'
+            'face_url',
+            'double_sign_exp'
         );
         doAction('set_save1');
     //更改邮箱

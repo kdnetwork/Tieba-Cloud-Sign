@@ -51,6 +51,13 @@ function addset($name, $type, $x, $other = '', $text = '')
                 <input type="text" name="mail" value="<?php echo $i['user']['email'] ?>" class="form-control" required>
             </td>
         </tr>
+        <tr>
+            <td>双倍签到经验</td>
+            <td>
+                <input type="radio" id="double_sign_exp_1" name="double_sign_exp" value="1" <?php echo empty(option::uget('double_sign_exp')) ? '' : 'checked'  ?>> <label for="double_sign_exp_1" style="font-weight: normal;">开启</label>
+                <input type="radio" id="double_sign_exp_0" name="double_sign_exp" value="0" <?php echo empty(option::uget('double_sign_exp')) ? 'checked' : ''  ?>> <label for="double_sign_exp_0" style="font-weight: normal;">关闭</label>
+            </td>
+        </tr>
         <?php doAction('set_2'); ?>
     </tbody>
 </table></div><input type="submit" class="btn btn-primary" value="提交更改">
